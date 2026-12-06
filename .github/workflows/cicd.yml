@@ -1,14 +1,18 @@
+
 name: Reserva360 CI-CD
-'on':
+
+on:
   pull_request:
     branches:
       - main
   push:
     branches:
       - main
-  workflow_dispatch: null
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     name: Build application
@@ -16,41 +20,55 @@ jobs:
     steps:
       - name: Download code
         uses: actions/checkout@v4
-      - name: Configure node
+
+      - name: Configure Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Dependencies
-        run: npm Install
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Build application
         run: npm run build
+
       - name: Save artifact
         uses: actions/upload-artifact@v4
         with:
           name: reserva360-build
           path: dist/
+
   unit-tests:
     name: Unit tests
     needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+          cache: npm
+
+      - run: npm ci
       - run: npm run test:unit
+
   api-tests:
     name: API tests
     needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+          cache: npm
+
+      - run: npm ci
       - run: npm run test:api
+
   ui-tests:
     name: UI E2E tests
     needs:
@@ -59,22 +77,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - name: Instalar Chromium
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Ejecutar UI tests
+
+      - name: Execute UI tests
         run: npm run test:ui
-      - name: Publicar reporte Playwright
+
+      - name: Publish Playwright report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
           path: playwright-report/test-results/
           if-no-files-found: ignore
-          retention-days: 7git .
+          retention-days: 7
+
   deploy:
     name: Deploy to Render
     needs:
@@ -85,12 +110,12 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Solicitar despliegue a Render
+      - name: Request deployment to Render
         env:
           RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
           if [ -z "$RENDER_DEPLOY_HOOK" ]; then
-            echo "Falta configurar el secreto RENDER_DEPLOY_HOOK"
+            echo "Missing RENDER_DEPLOY_HOOK secret"
             exit 1
           fi
           curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK"
