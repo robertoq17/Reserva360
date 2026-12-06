@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   name: build application
-  runs-on: ubuntu-latest
+  runs-on: ubuntu-lastest
   steps:
     - name: Download code
       uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
   unit-tests:
       name: Unit tests
       needs: build
-      runs-on: ubuntu-latest
+      runs-on: ubuntu-lastest
       steps:
         - uses: actions/checkout@v4
         - uses: actions/setup-node@v4
@@ -49,7 +49,7 @@ jobs:
   api-tests:
       name: API tests
       needs: build
-      runs-on: ubuntu-latest
+      runs-on: ubuntu-lastest
       steps:
         - uses: actions/checkout@v4
         - uses: actions/setup-node@v4
@@ -61,7 +61,7 @@ jobs:
   ui-tests:
       name: UI E2E tests
       needs: [unit-tests, api-tests]
-      runs-on: ubuntu-latest
+      runs-on: ubuntu-lastest
       steps:
         - uses: actions/checkout@v4
         - uses: actions/setup-node@v4
@@ -85,7 +85,7 @@ jobs:
       name: Deploy to Render
       needs: [build, unit-tests, api-tests, ui-tests]
       if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      runs-on: ubuntu-latest
+      runs-on: ubuntu-lastest
       steps:
         - name: Solicitar despliegue a Render
           env:
